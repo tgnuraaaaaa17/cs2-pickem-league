@@ -53,5 +53,19 @@ export default defineConfig(({ mode }) => {
   for (const key of ['PANDASCORE_TOKEN', 'FIREBASE_SERVICE_ACCOUNT_JSON', 'CRON_SECRET']) {
     if (env[key]) process.env[key] = env[key]
   }
-  return { plugins: [react(), tailwindcss(), localApi(env.PANDASCORE_TOKEN)] }
+  return {
+    plugins: [react(), tailwindcss(), localApi(env.PANDASCORE_TOKEN)],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('/node_modules/')) return
+            if (id.includes('/firebase/') || id.includes('/@firebase/')) return 'firebase-vendor'
+            if (id.includes('/react-router') || id.includes('/@remix-run/')) return 'router-vendor'
+            if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/scheduler/')) return 'react-vendor'
+          },
+        },
+      },
+    },
+  }
 })

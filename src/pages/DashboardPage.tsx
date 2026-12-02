@@ -7,19 +7,24 @@ function DashboardPage() {
   const { user } = useAuth()
   const { predictions, error, loading, refresh } = usePredictions(user?.uid)
   const [scoreError, setScoreError] = useState('')
+  const [scoreAttempt, setScoreAttempt] = useState(0)
   useEffect(() => {
     if (!user) return
     let cancelled = false
     void user.getIdToken()
       .then(token => fetch('/api/cron/score', { method: 'POST', headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } }))
       .then(async response => {
-        const payload = await response.json()
+        const contentType = response.headers.get('content-type') || ''
+        if (!contentType.includes('application/json')) {
+          throw new Error('The scoring endpoint returned a web page instead of JSON. Check the latest deployment and server settings.')
+        }
+        const payload = await response.json() as { error?: string }
         if (!response.ok) throw new Error(payload.error || 'Could not refresh scoring.')
-        if (!cancelled) await refresh()
+        if (!cancelled) { setScoreError(''); await refresh() }
       })
-      .catch(e => { if (!cancelled) setScoreError(e instanceof Error ? e.message : 'Automatic scoring is not configured yet.') })
+      .catch(e => { if (!cancelled) setScoreError(e instanceof Error ? e.message : 'Could not refresh match results.') })
     return () => { cancelled = true }
-  }, [user, refresh])
+  }, [user, refresh, scoreAttempt])
 
   const stats = useMemo(() => {
     const byStatus = new Map<string, number>()
@@ -42,7 +47,7 @@ function DashboardPage() {
     <span className="eyebrow">MEMBER AREA · SEASON OVERVIEW</span><h1>Your dashboard.</h1>
     <p>Personal progress based on predictions saved to your account.</p>
     {error && <div className="auth-notice form-error" role="alert">{error}</div>}
-    {scoreError && <div className="auth-notice" role="status">Could not refresh match results: {scoreError}. Please try again later.</div>}
+    {scoreError && <div className="auth-notice" role="status">Could not refresh match results: {scoreError} <button className="logout-link" type="button" onClick={() => setScoreAttempt(value => value + 1)}>Try again</button></div>}
     {loading && <p>Loading your stats…</p>}
     <div className="dashboard-metrics">
       {[
