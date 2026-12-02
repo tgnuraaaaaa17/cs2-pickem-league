@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAs(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read: if signedInAs(uid);
+      allow create: if signedInAs(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt']);
+      allow update: if signedInAs(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName']);
+      allow delete: if false;
+
+      match /favorites/{teamId} {
+        allow read, write: if signedInAs(uid);
+      }
+
+      match /predictions/{matchId} {
+        allow read: if signedInAs(uid);
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /leaderboard/{uid} {
+      allow read: if true;
+      allow create: if signedInAs(uid)
+        && request.resource.data.keys().hasOnly(['displayName','points','predictions','correct','bestStreak','updatedAt'])
+        && request.resource.data.points == 0
+        && request.resource.data.predictions == 0
+        && request.resource.data.correct == 0
+        && request.resource.data.bestStreak == 0;
+      allow update: if signedInAs(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName']);
+      allow delete: if false;
+    }
+  }
+}
