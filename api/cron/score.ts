@@ -1,5 +1,5 @@
 import { FieldValue } from 'firebase-admin/firestore'
-import { getAdmin } from '../_shared/firebaseAdmin.js'
+import { getAdmin, verifyFirebaseIdToken } from '../_shared/firebaseAdmin.js'
 import { fetchPandaMatchById } from '../_shared/matchesHandler.js'
 
 export default async function handler(req: any, res: any) {
@@ -12,7 +12,7 @@ export default async function handler(req: any, res: any) {
     if (!secret || req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: 'Unauthorized.' })
   } else {
     const idToken = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '')
-    try { uid = (await admin.auth.verifyIdToken(idToken)).uid }
+    try { uid = (await verifyFirebaseIdToken(idToken)).uid }
     catch { return res.status(401).json({ error: 'Sign in is required to recalculate your prediction results.' }) }
   }
   const token = process.env.PANDASCORE_TOKEN
