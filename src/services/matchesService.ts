@@ -27,7 +27,7 @@ export async function getMatches(filters: MatchFilters, signal?: AbortSignal): P
 }
 
 export async function getMatch(matchId: string, signal?: AbortSignal): Promise<Match> {
-  const response = await fetch(`/api/matches/${encodeURIComponent(matchId)}`, { signal, headers: { Accept: 'application/json' } })
+  const response = await fetch(`/api/matches?matchId=${encodeURIComponent(matchId)}`, { signal, headers: { Accept: 'application/json' } })
   const payload = await response.json()
   if (!response.ok) throw new Error(payload.error || `Match request failed (${response.status})`)
   return payload.match as Match

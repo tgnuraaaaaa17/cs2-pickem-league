@@ -82,7 +82,7 @@ export async function handleMatchRequest(req: any, res: any, token: string | und
 
   const url = new URL(req.url || '/api/matches', 'http://localhost')
   const pathname = url.pathname.replace(/\/+$/, '')
-  const id = pathname.match(/^\/api\/matches\/([^/]+)$/)?.[1]
+  const id = pathname.match(/^\/api\/matches\/([^/]+)$/)?.[1] || url.searchParams.get('matchId') || undefined
   const upstreamPath = (() => {
     const status = url.searchParams.get('status') || 'upcoming'
     if (status === 'live') return '/csgo/matches/running'

@@ -42,7 +42,7 @@ function DashboardPage() {
     <span className="eyebrow">MEMBER AREA · SEASON OVERVIEW</span><h1>Your dashboard.</h1>
     <p>Personal progress based on predictions saved to your account.</p>
     {error && <div className="auth-notice form-error" role="alert">{error}</div>}
-    {scoreError && <div className="auth-notice" role="status">{scoreError} Add Firebase Admin credentials to the server environment to enable result settlement.</div>}
+    {scoreError && <div className="auth-notice" role="status">Could not refresh match results: {scoreError}. Please try again later.</div>}
     {loading && <p>Loading your stats…</p>}
     <div className="dashboard-metrics">
       {[
