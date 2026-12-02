@@ -1,7 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore'
-import { getAdmin, requireUser } from './_shared/firebaseAdmin'
-import { fetchPandaMatchById, normalizeMatch } from './_shared/matchesHandler'
-import { eventLabel } from '../src/types/domain'
+import { getAdmin, requireUser } from './_shared/firebaseAdmin.js'
+import { fetchPandaMatchById, normalizeMatch } from './_shared/matchesHandler.js'
+import { eventLabel } from '../src/types/domain.js'
 
 async function matchFromProvider(id: string) {
   const token = process.env.PANDASCORE_TOKEN

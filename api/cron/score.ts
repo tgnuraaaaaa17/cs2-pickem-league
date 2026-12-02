@@ -1,6 +1,6 @@
 import { FieldValue } from 'firebase-admin/firestore'
-import { getAdmin } from '../_shared/firebaseAdmin'
-import { fetchPandaMatchById } from '../_shared/matchesHandler'
+import { getAdmin } from '../_shared/firebaseAdmin.js'
+import { fetchPandaMatchById } from '../_shared/matchesHandler.js'
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' })
