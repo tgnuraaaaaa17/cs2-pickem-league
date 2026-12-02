@@ -64,6 +64,14 @@ All PandaScore requests use the server-only token and the provider's `/csgo/` en
 
 Create/push a GitHub repository, then import it into Vercel (or another host supporting the `api/` serverless functions and SPA fallback). Add all four Firebase client environment variables plus `PANDASCORE_TOKEN`, `FIREBASE_SERVICE_ACCOUNT_JSON`, and `CRON_SECRET` in the hosting project environment. Publish the Firestore rules to the same Firebase project and add the deployed domain to Firebase Authentication’s authorized domains. Use HTTPS. Never commit `.env.local`, Firebase private keys, or the PandaScore token. The final submission needs both the public deployment URL and GitHub repository URL.
 
-## Known external setup
+## Environment-specific setup
 
-The app source and production build are ready, but live matches require a PandaScore token and account features require Cloud Firestore to be created and its rules published. Authenticated prediction writes and automatic scoring both require the Firebase Admin service account. A new Firebase project cannot be provisioned from this repository. Vercel deployment requires the project owner’s account and environment variables.
+The deployed application uses private environment variables configured in the hosting and Firebase consoles. Local development requires the values in `.env.local`; production secrets are intentionally not committed to this repository. Confirm that Firestore rules are published to the same Firebase project, the Vercel domain is an authorized Firebase Authentication domain, and `FIREBASE_SERVICE_ACCOUNT_JSON`, `PANDASCORE_TOKEN`, and `CRON_SECRET` are present in Vercel’s Production environment after changing deployment settings. Vercel Hobby runs the scheduled catch-up once per day; signed-in users can also refresh their own finished picks from the dashboard.
+
+## End-term coverage
+
+- **Routing and pages:** shared React Router layout, lazy-loaded pages, protected account routes, dynamic match details, and a custom not-found/offline page.
+- **Live data:** PandaScore CS2 match list and match detail are server-proxied; search, status/tournament/team/format/date/region filters, sorting, and pagination are driven by URL query parameters.
+- **Related data and operations:** authenticated users create, read, update, and delete pending predictions; team favorites and profile data are account-scoped; finished results settle predictions and update points and the public leaderboard.
+- **React state and PWA:** reusable hooks manage debounced search, predictions, favorites, and connectivity. The installable PWA caches the app shell and previously fetched data, with an offline route and reconnect status.
+- **Dashboard and accessibility:** four calculated account metrics, two linked breakdowns, loading/error states, keyboard-operable forms and controls, and responsive layouts.
