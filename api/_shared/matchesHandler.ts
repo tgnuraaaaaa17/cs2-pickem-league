@@ -27,7 +27,7 @@ export function normalizeMatch(raw: PandaMatch): Match {
     tournament: raw.tournament?.name || 'CS2 Tournament', tournamentId: raw.tournament?.id || null,
     league: raw.tournament?.league?.name || raw.league?.name || 'CS2 Esports',
     serie: raw.tournament?.serie?.full_name || raw.tournament?.serie?.name || raw.serie?.full_name || raw.serie?.name || '',
-    region: raw.tournament?.region || 'International', stage: raw.name || raw.tournament?.name || 'Tournament match',
+    region: raw.tournament?.region || 'International', stage: raw.tournament?.name || 'Tournament match',
     beginAt: raw.begin_at || null, endAt: raw.end_at || null, status,
     bestOf: raw.number_of_games || 3, teamA: a, teamB: b,
     scoreA: a.id ? scores.get(a.id) ?? null : null, scoreB: b.id ? scores.get(b.id) ?? null : null,
@@ -60,7 +60,8 @@ function matchesFilter(match: Match, query: URLSearchParams) {
   const time = match.beginAt ? Date.parse(match.beginAt) : 0
   if (q && !`${match.name} ${match.tournament} ${match.teamA.name} ${match.teamB.name}`.toLowerCase().includes(q)) return false
   if (team && !`${match.teamA.name} ${match.teamB.name}`.toLowerCase().includes(team)) return false
-  if (tournament && !match.tournament.toLowerCase().includes(tournament)) return false
+  const eventFields = `${match.tournament} ${match.league} ${match.serie}`.toLowerCase()
+  if (tournament && !eventFields.includes(tournament)) return false
   if (region && !match.region.toLowerCase().includes(region)) return false
   if (bestOf && String(match.bestOf) !== bestOf) return false
   if (!Number.isNaN(from) && time < from) return false

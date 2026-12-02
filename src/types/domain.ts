@@ -31,6 +31,11 @@ export type Match = {
   communityPick: { teamA: number; teamB: number } | null
 }
 
+export function eventLabel(match: Pick<Match, 'league' | 'serie' | 'tournament'>) {
+  const parts = [match.league, match.serie].filter(Boolean)
+  return parts.length ? parts.join(' · ') : match.tournament
+}
+
 export type MatchFilters = {
   search: string
   status: string

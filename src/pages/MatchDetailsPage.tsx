@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getMatch } from '../services/matchesService'
 import { savePrediction } from '../services/firestoreService'
-import type { Match } from '../types/domain'
+import { eventLabel, type Match } from '../types/domain'
 
 function MatchDetailsPage() {
   const { matchId = '' } = useParams()
@@ -32,7 +32,7 @@ function MatchDetailsPage() {
   }
   if (loading) return <div className="page-loader" role="status">Loading match details…</div>
   if (!match) return <section className="placeholder-page"><Link className="back-link" to="/matches">← All matches</Link><span className="eyebrow">MATCH DETAILS</span><h1>Match unavailable.</h1><p>{error}</p><Link className="button button-dark" to="/matches">Browse matches <span>↗</span></Link></section>
-  const fields = [['Status', match.status], ['Tournament', match.tournament], ['League', match.league], ['Series', match.serie || '—'], ['Stage', match.stage], ['Start time', match.beginAt ? new Date(match.beginAt).toLocaleString() : 'To be announced'], ['Best of', `BO${match.bestOf}`], ['Region', match.region], ['Score', match.scoreA === null ? 'Not started' : `${match.scoreA} : ${match.scoreB}`]]
+  const fields = [['Status', match.status], ['Event', eventLabel(match)], ['Tournament stage', match.tournament], ['Start time', match.beginAt ? new Date(match.beginAt).toLocaleString() : 'To be announced'], ['Best of', `BO${match.bestOf}`], ['Region', match.region], ['Score', match.scoreA === null ? 'Not started' : `${match.scoreA} : ${match.scoreB}`]]
   const locked = match.status !== 'upcoming' || !match.beginAt || Date.parse(match.beginAt) <= Date.now()
   return <section className="placeholder-page match-detail-page"><Link className="back-link" to="/matches">← All matches</Link><span className="eyebrow">{match.league} · {match.status.toUpperCase()}</span><h1>{match.teamA.name}<br /><span className="orange-dot">vs</span> {match.teamB.name}</h1><div className="detail-fields">{fields.map(([k,v]) => <div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
     {!!match.streams.length && <div className="detail-preview"><strong>Watch live</strong>{match.streams.map(stream => <p key={stream.rawUrl}><a href={stream.rawUrl} target="_blank" rel="noreferrer">{stream.language} stream ↗</a></p>)}</div>}

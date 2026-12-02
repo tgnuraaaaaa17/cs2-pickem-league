@@ -1,6 +1,7 @@
 import { Timestamp } from 'firebase-admin/firestore'
 import { getAdmin, requireUser } from './_shared/firebaseAdmin'
 import { fetchPandaMatchById, normalizeMatch } from './_shared/matchesHandler'
+import { eventLabel } from '../src/types/domain'
 
 async function matchFromProvider(id: string) {
   const token = process.env.PANDASCORE_TOKEN
@@ -53,7 +54,7 @@ export default async function handler(req: any, res: any) {
     const target = scoreA > scoreB ? match.teamA.id! : match.teamB.id!
     const now = new Date().toISOString()
     await ref.set({
-      uid: user.uid, matchId: id, matchName: match.name, tournament: match.tournament,
+      uid: user.uid, matchId: id, matchName: match.name, tournament: eventLabel(match),
       teamA: match.teamA, teamB: match.teamB, bestOf: match.bestOf,
       predictedWinnerId: target, predictedScoreA: scoreA, predictedScoreB: scoreB,
       status: 'pending', pointsAwarded: 0, beginAt: match.beginAt,
