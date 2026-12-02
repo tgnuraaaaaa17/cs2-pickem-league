@@ -16,8 +16,8 @@ const steps = [
 ]
 
 function HomePage() {
-  const [matches,setMatches]=useState<Match[]>([]);const [leaders,setLeaders]=useState<LeaderboardEntry[]>([]);const [matchError,setMatchError]=useState('')
-  useEffect(()=>{getMatches({search:'',status:'upcoming',tournament:'',team:'',bestOf:'',from:'',to:'',region:'',sort:'begin_at',page:1,pageSize:3}).then(r=>setMatches(r.matches)).catch(e=>setMatchError(e instanceof Error?e.message:'Could not load matches.'));listLeaderboard().then(setLeaders).catch(()=>{})},[])
+  const [matches,setMatches]=useState<Match[]>([]);const [leaders,setLeaders]=useState<LeaderboardEntry[]>([]);const [matchError,setMatchError]=useState('');const [matchesLoading,setMatchesLoading]=useState(true)
+  useEffect(()=>{getMatches({search:'',status:'upcoming',tournament:'',team:'',bestOf:'',from:'',to:'',region:'',sort:'begin_at',page:1,pageSize:3}).then(r=>setMatches(r.matches)).catch(e=>setMatchError(e instanceof Error?e.message:'Could not load matches.')).finally(()=>setMatchesLoading(false));listLeaderboard().then(setLeaders).catch(()=>{})},[])
   return (
     <>
       <div className="demo-banner wrap"><span className="demo-dot" /> LIVE CS2 PICK’EM <span>Real match data · Community predictions · No money, just points.</span></div>
@@ -48,7 +48,7 @@ function HomePage() {
         <SectionHeading eyebrow="THE NEXT CALL IS YOURS" title="Matches to watch" action={<Link className="text-link" to="/matches">All matches <span>↗</span></Link>}>
           Every round is a new chance to get it right.
         </SectionHeading>
-        <div className="match-carousel">{matchError?<div className="auth-notice">{matchError} <Link to="/matches">See match center ↗</Link></div>:matches.length?<div className="match-grid">{matches.map(match=><Link className="match-card-link" to={`/matches/${match.id}`} key={match.id}><MatchCard match={match} /></Link>)}</div>:<div className="detail-preview"><strong>No upcoming matches returned.</strong><p>Browse match filters or try again after connecting your PandaScore token.</p></div>}<div className="carousel-controls"><Link className="button button-dark" to="/matches">Browse all matches ↗</Link></div></div>
+        <div className="match-carousel">{matchesLoading?<div className="detail-preview" role="status"><strong>Loading upcoming matches…</strong></div>:matchError?<div className="auth-notice">{matchError} <Link to="/matches">See match center ↗</Link></div>:matches.length?<div className="match-grid">{matches.map(match=><Link className="match-card-link" to={`/matches/${match.id}`} key={match.id}><MatchCard match={match} /></Link>)}</div>:<div className="detail-preview"><strong>No upcoming matches returned.</strong><p>Browse match filters or try again after connecting your PandaScore token.</p></div>}<div className="carousel-controls"><Link className="button button-dark" to="/matches">Browse all matches ↗</Link></div></div>
       </section>
 
       <section className="how-section wrap" id="how-it-works">
