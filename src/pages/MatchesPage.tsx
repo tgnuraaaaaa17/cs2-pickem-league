@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getMatches } from '../services/matchesService'
 import { MatchCard } from '../components/MatchCard'
@@ -23,6 +23,7 @@ function MatchesPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const online = useOnlineStatus()
+  const requestVersion = useRef(0)
 
   useEffect(() => setSearchText(filters.search), [filters.search])
   useEffect(() => {
@@ -31,9 +32,12 @@ function MatchesPage() {
     }
   }, [debouncedSearch, filters.search, searchParams, setSearchParams])
   useEffect(() => {
-    const controller = new AbortController(); setLoading(true); setError('')
-    getMatches(filters, controller.signal).then(setResult).catch((e: unknown) => { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Could not load matches.') }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
-    return () => controller.abort()
+    const request = ++requestVersion.current
+    setLoading(true); setError('')
+    getMatches(filters).then(next => { if (request === requestVersion.current) setResult(next) })
+      .catch((e: unknown) => { if (request === requestVersion.current) setError(e instanceof Error ? e.message : 'Could not load matches.') })
+      .finally(() => { if (request === requestVersion.current) setLoading(false) })
+    return () => { if (request === requestVersion.current) requestVersion.current++ }
   }, [filters])
 
   function change(key: keyof MatchFilters, value: string) { const next = new URLSearchParams(searchParams); value ? next.set(key, value) : next.delete(key); next.delete('page'); setSearchParams(next) }
